@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Demapedia — Skin Analyzer</title>
+  <style>
+    :root{
+      --accent:#ff6b9a;
+      --accent2:#6bc3ff;
+      --card:#ffffff;
+      --bg:#fcf8ff;
+      --muted:#6b6b6b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background: linear-gradient(180deg, #fff6fb 0%, #f0fcff 100%);
+      color:#222; display:flex; align-items:center; justify-content:center; min-height:100vh;
+    }
+    .container{max-width:1000px; width:100%; padding:28px;}
+    header{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;}
+    .logo{
+      display:flex; gap:10px; align-items:center; font-weight:700; letter-spacing:0.3px;
+    }
+    .logo .mark{
+      width:46px;height:46px;border-radius:10px; display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--accent),var(--accent2)); color:white; font-weight:800;
+      box-shadow:0 6px 18px rgba(107,99,153,0.08);
+    }
+    nav a{margin-left:14px; color:var(--muted); text-decoration:none;}
+    .hero{display:grid;grid-template-columns:1fr 430px; gap:28px; align-items:center;}
+    .panel{
+      background:var(--card); padding:28px; border-radius:18px;
+      box-shadow:0 10px 30px rgba(35,30,60,0.06);
+    }
+    h1{margin:0 0 10px 0; font-size:28px; color:#222;}
+    p.lead{margin:0 0 18px 0; color:var(--muted);}
+    .cta{
+      display:flex; gap:12px; align-items:center;
+    }
+    .btn{
+      padding:12px 18px; border-radius:12px; border:none; cursor:pointer; font-weight:600;
+      background:linear-gradient(90deg,var(--accent),#ff9ab3); color:#fff; box-shadow:0 8px 20px rgba(255,107,154,0.18);
+    }
+    .btn.secondary{background:#fff;border:1px solid #eee;color:#333; box-shadow:none;}
+    .art{display:flex; align-items:center; justify-content:center;}
+    .card-stat{display:flex; gap:12px; margin-top:16px;}
+    .stat{background:#fbfbff;padding:10px 12px;border-radius:10px;text-align:left}
+    .stat small{display:block;color:var(--muted); font-size:12px}
+    .stat strong{display:block;font-size:15px}
+    footer{margin-top:20px; text-align:center; color:var(--muted); font-size:13px}
+    @media(max-width:900px){
+      .hero{grid-template-columns:1fr; text-align:center}
+      .art{order:-1}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <div class="mark">D</div>
+        <div>
+          <div style="font-size:18px">Demapedia</div>
+          <div style="font-size:12px;color:var(--muted)">Personalized skin analysis</div>
+        </div>
+      </div>
+      <nav>
+        <a href="home.html">Home</a>
+        <a href="quiz.html">Start Quiz</a>
+        <a href="#" onclick="alert('For project demo, contact the dev (you)')">About</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="panel">
+        <h1>Find your skin type & get a personalized skincare report</h1>
+        <p class="lead">Answer a short, friendly quiz and receive: skin type, key concerns, ingredients to use/avoid, treatment tips, diet advice and product suggestions — then download your report as a PDF.</p>
+
+        <div class="cta">
+          <a class="btn" href="quiz.html">Start Quiz</a>
+          <a class="btn secondary" href="quiz.html">Try demo quiz</a>
+        </div>
+
+        <div class="card-stat" aria-hidden="true">
+          <div class="stat">
+            <small>Time</small><strong>~2 minutes</strong>
+          </div>
+          <div class="stat">
+            <small>Questions</small><strong>4 - 7</strong>
+          </div>
+          <div class="stat">
+            <small>Output</small><strong>Downloadable Report</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="art">
+        <!-- Simple SVG artwork -->
+        <svg width="380" height="320" viewBox="0 0 380 320" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="0" y="0" rx="18" width="380" height="320" fill="#fff"/>
+          <g transform="translate(20,15)">
+            <circle cx="140" cy="110" r="90" fill="url(#g1)"/>
+            <rect x="10" y="200" width="160" height="70" rx="12" fill="#fff"/>
+            <circle cx="240" cy="70" r="40" fill="#fff"/>
+            <text x="22" y="230" font-family="Arial" font-size="14" fill="#333">Be confident in your skincare</text>
+          </g>
+          <defs>
+            <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stop-color="#ffb6c1"/>
+              <stop offset="1" stop-color="#6bc3ff"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </section>
+
+    <footer>
+      Built for your project • Demo-ready • Open the quiz and show to friends
+    </footer>
+  </div>
+</body>
+</html>

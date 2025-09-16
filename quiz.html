@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Demapedia — Quiz</title>
+  <style>
+    :root{
+      --accent:#ff6b9a; --card:#fff; --muted:#666; --glass:rgba(255,255,255,0.6);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Arial;background:linear-gradient(180deg,#fff7fb,#f0fcff);color:#222;}
+    .wrap{max-width:880px;margin:28px auto;padding:20px;}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .logo{display:flex;gap:12px;align-items:center}
+    .card{background:var(--card); border-radius:14px; padding:22px; box-shadow:0 14px 40px rgba(20,20,50,0.07)}
+    .progress{height:10px;background:#f1f3f5;border-radius:999px;overflow:hidden;margin-bottom:18px}
+    .progress > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ff9ebd,#6bc3ff)}
+    .qcount{font-size:13px;color:var(--muted); margin-bottom:6px}
+    h2{margin:0 0 8px 0}
+    .question{font-weight:600;margin:12px 0}
+    .options{display:flex; flex-wrap:wrap; gap:10px;margin:12px 0}
+    .option{padding:10px 14px;border-radius:10px;border:1px solid #eee; background:#fafafa; cursor:pointer}
+    .option.selected{border-color:var(--accent); box-shadow:0 8px 20px rgba(255,107,154,0.12); background:linear-gradient(180deg,#fff,#fff)}
+    .row{display:flex;gap:10px;align-items:center}
+    .btn{margin-top:16px;padding:12px 18px;border-radius:12px;border:none;background:var(--accent);color:white;font-weight:700;cursor:pointer}
+    .secondary{background:#fff;border:1px solid #eee;color:#333}
+    label.small{display:block;color:var(--muted);font-size:13px;margin-top:8px}
+    select[multiple]{min-height:100px;padding:10px;border-radius:10px;border:1px solid #ddd;width:100%}
+    .foot{margin-top:10px;color:var(--muted);font-size:13px}
+    .visual{float:right;width:200px;margin-left:16px}
+    @media(max-width:850px){.visual{display:none; float:none}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo"><div style="width:42px;height:42px;border-radius:9px;background:linear-gradient(#ff9ebd,#6bc3ff);display:grid;place-items:center;color:white;font-weight:800">D</div>
+      <div><strong>Demapedia</strong><div style="font-size:12px;color:#666">Skin Analysis Quiz</div></div></div>
+      <a href="home.html" style="color:#666;text-decoration:none">← Home</a>
+    </header>
+
+    <div class="card">
+      <div style="display:flex;align-items:flex-start">
+        <div style="flex:1">
+          <div class="qcount" id="qcount">Question 1 of 6</div>
+          <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+
+          <div id="stepArea"></div>
+
+          <div style="display:flex; gap:10px;">
+            <button id="prevBtn" class="btn secondary" onclick="prev()" style="display:none">Back</button>
+            <button id="nextBtn" class="btn" onclick="next()">Next</button>
+          </div>
+
+          <div class="foot">Tip: You can select more than one option where allowed. Your result combines all answers to give the best match.</div>
+        </div>
+
+        <div class="visual" aria-hidden="true">
+          <!-- small decorative illustration -->
+          <svg viewBox="0 0 200 220" width="200" height="220" fill="none">
+            <rect width="200" height="220" rx="16" fill="white" />
+            <circle cx="100" cy="80" r="50" fill="url(#g2)"/>
+            <path d="M40 160c30-30 60-10 120 0" stroke="#f7a3bd" stroke-width="6" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="g2" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#ffb6c1"/>
+                <stop offset="1" stop-color="#6bc3ff"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  // QUIZ QUESTIONS (you can edit these)
+  const steps = [
+    {
+      id: 'feel',
+      title: 'After washing your face, how does your skin usually feel?',
+      type: 'single',
+      options: [
+        {key:'dry', text:'Tight / Dry'},
+        {key:'oily', text:'Shiny / Oily'},
+        {key:'combo', text:'Both (T-zone oily, cheeks dry)'},
+        {key:'normal', text:'Normal / Balanced'}
+      ]
+    },
+    {
+      id: 'breakouts',
+      title: 'How often do you experience breakouts or pimples?',
+      type: 'single',
+      options: [
+        {key:'frequent', text:'Frequently (acne-prone)'},
+        {key:'sometimes', text:'Sometimes'},
+        {key:'rare', text:'Rarely / Never'}
+      ]
+    },
+    {
+      id:'sensitivity',
+      title:'Does your skin react to new products (redness, burning)?',
+      type:'single',
+      options:[
+        {key:'sensitive_yes', text:'Yes, often'},
+        {key:'sensitive_no', text:'No, rarely'}
+      ]
+    },
+    {
+      id:'concern',
+      title:'What are your main skin concerns? (choose all that apply)',
+      type:'multi',
+      options:[
+        {key:'acne', text:'Acne / Breakouts'},
+        {key:'dryness', text:'Dryness / Flakiness'},
+        {key:'redness', text:'Redness / Irritation'},
+        {key:'aging', text:'Aging / Fine lines'},
+        {key:'dull', text:'Dullness / Uneven tone'}
+      ]
+    },
+    {
+      id:'ingredients',
+      title:'Which skincare ingredients interest you? (pick any — helps recommend products)',
+      type:'multi-select',
+      options:[
+        {key:'niacinamide', text:'Niacinamide'},
+        {key:'salicylic', text:'Salicylic Acid'},
+        {key:'hyaluronic', text:'Hyaluronic Acid'},
+        {key:'vitC', text:'Vitamin C'},
+        {key:'aloe', text:'Aloe / Centella'}
+      ]
+    },
+    {
+      id:'diet',
+      title:'How would you describe your diet? (choose multiple that apply)',
+      type:'multi',
+      options:[
+        {key:'high_sugar', text:'High in sugar / processed snacks'},
+        {key:'balanced', text:'Balanced (fruits, veg, protein)'},
+        {key:'dairy', text:'Frequent dairy consumption'},
+        {key:'omega', text:'Includes omega-3 rich foods (fish, seeds)'},
+        {key:'spicy', text:'Often spicy foods'}
+      ]
+    }
+  ];
+
+  let answers = {}; // store answers visited
+  let pos = 0;
+
+  function renderStep() {
+    const s = steps[pos];
+    document.getElementById('qcount').textContent = `Question ${pos+1} of ${steps.length}`;
+    const p = Math.round(((pos)/steps.length)*100);
+    document.getElementById('prog').style.width = `${p}%`;
+
+    let html = `<h2>${s.title}</h2>`;
+    if (s.type === 'single') {
+      html += '<div class="options">';
+      s.options.forEach(opt=>{
+        const sel = (answers[s.id] === opt.key) ? 'selected' : '';
+        html += `<div class="option ${sel}" onclick="chooseSingle('${s.id}','${opt.key}', this)">${opt.text}</div>`;
+      });
+      html += '</div>';
+    } else if (s.type === 'multi') {
+      html += '<div class="options">';
+      s.options.forEach(opt=>{
+        const checked = (answers[s.id] && answers[s.id].includes(opt.key)) ? 'selected' : '';
+        html += `<div class="option ${checked}" onclick="toggleMulti('${s.id}','${opt.key}', this)">${opt.text}</div>`;
+      });
+      html += '</div>';
+    } else if (s.type === 'multi-select') {
+      // render as a select multiple for beginners (native multi-select)
+      html += `<label class="small">Hold Ctrl (or Cmd) and click to select multiple (or tap each on mobile)</label>`;
+      html += `<select id="multiSel" multiple>`;
+      s.options.forEach(opt=>{
+        const chosen = (answers[s.id] && answers[s.id].includes(opt.key)) ? 'selected' : '';
+        html += `<option value="${opt.key}" ${chosen}>${opt.text}</option>`;
+      });
+      html += `</select>`;
+    }
+    document.getElementById('stepArea').innerHTML = html;
+
+    document.getElementById('prevBtn').style.display = pos===0 ? 'none' : 'inline-block';
+  }
+
+  function chooseSingle(id, key, el){
+    answers[id] = key;
+    // mark selected visual
+    const opts = document.querySelectorAll('.option');
+    opts.forEach(o=>o.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function toggleMulti(id, key, el){
+    answers[id] = answers[id] || [];
+    const idx = answers[id].indexOf(key);
+    if (idx === -1) { answers[id].push(key); el.classList.add('selected'); }
+    else { answers[id].splice(idx,1); el.classList.remove('selected'); }
+  }
+
+  function next(){
+    // handle multi-select native
+    const current = steps[pos];
+    if (current.type === 'multi-select'){
+      const sel = Array.from(document.getElementById('multiSel').selectedOptions).map(o=>o.value);
+      answers[current.id] = sel;
+    }
+    // basic validation: require at least one answer on each step
+    if (!answers[current.id] || (Array.isArray(answers[current.id]) && answers[current.id].length===0)){
+      alert('Please select at least one option to continue.');
+      return;
+    }
+
+    if (pos < steps.length - 1) { pos++; renderStep(); }
+    else { finalize(); }
+  }
+
+  function prev(){
+    if (pos>0) { pos--; renderStep(); }
+  }
+
+  function finalize(){
+    // compute a simple scoring rule to decide skin type
+    // we'll count signals: dry, oily, combo, sensitive, normal
+    const score = {dry:0, oily:0, combo:0, sensitive:0, normal:0};
+
+    // Q1 feel
+    const f = answers['feel'];
+    if (f === 'dry') score.dry += 2;
+    if (f === 'oily') score.oily += 2;
+    if (f === 'combo') { score.combo += 2; score.oily += 1; score.dry += 1; }
+    if (f === 'normal') score.normal += 2;
+
+    // Q2 breakouts
+    const b = answers['breakouts'];
+    if (b === 'frequent') score.oily += 2;
+    if (b === 'sometimes') score.oily += 1;
+    if (b === 'rare') score.normal += 1;
+
+    // Q3 sensitivity
+    const s = answers['sensitivity'];
+    if (s === 'sensitive_yes') score.sensitive += 2;
+
+    // Q4 concerns (multi)
+    const concerns = answers['concern'] || [];
+    concerns.forEach(c=>{
+      if (c==='acne') score.oily += 2;
+      if (c==='dryness') score.dry += 2;
+      if (c==='redness') score.sensitive += 2;
+      if (c==='aging') score.combo += 1;
+      if (c==='dull') score.dry += 1;
+    });
+
+    // diet influences
+    const diet = answers['diet'] || [];
+    if (diet.includes('high_sugar') || diet.includes('dairy')) score.oily += 1;
+    if (diet.includes('omega')) score.dry -= 1; // omega helps dry skin
+    if (diet.includes('balanced')) score.normal += 1;
+    if (diet.includes('spicy')) score.sensitive += 1;
+
+    // pick top
+    let top = 'normal';
+    let max = -999;
+    Object.keys(score).forEach(k=>{
+      if (score[k] > max){ max = score[k]; top = k; }
+    });
+
+    // create report object with details to show in results
+    const report = {
+      skinType: top,
+      scores: score,
+      concerns: concerns,
+      ingredientsInterest: answers['ingredients'] || [],
+      diet: diet
+    };
+
+    // build detailed recommendations
+    // base templates
+    const templates = {
+      dry: {
+        title:'Dry Skin',
+        summary:'Your skin tends to feel tight or flaky and needs hydration & barrier support.',
+        use: ['Hyaluronic Acid','Ceramides','Glycerin','Squalane'],
+        avoid: ['Harsh alcohol-based toners','Strong foaming cleansers','Over-exfoliation'],
+        diet: ['Omega-3 rich foods (salmon, flaxseed, walnuts)','Hydrating foods (cucumber, watermelon)','Reduce excess caffeine & salty snacks'],
+        products: [
+          {name:'Gentle Hydrating Cleanser', reason:'Non-foaming, supports moisture'},
+          {name:'Hyaluronic Serum', reason:'Attracts and holds water in skin'},
+          {name:'Cream with Ceramides', reason:'Restores barrier function'}
+        ]
+      },
+      oily: {
+        title:'Oily / Acne-prone Skin',
+        summary:'Your skin produces excess oil and is prone to breakouts; focus on oil control and unclogging pores.',
+        use: ['Niacinamide','Salicylic Acid','Clay masks','Lightweight gel moisturizers'],
+        avoid: ['Heavy oils','Comedogenic creams','Overly occlusive products'],
+        diet: ['Leafy greens, zinc-rich foods','Reduce high-sugar & fried foods','Stay hydrated'],
+        products:[
+          {name:'Gentle Foaming Cleanser with Salicylic Acid', reason:'Helps unclog pores'},
+          {name:'Niacinamide Serum', reason:'Regulates oil production'},
+          {name:'Lightweight SPF', reason:'Non-comedogenic sun protection'}
+        ]
+      },
+      combo:{
+        title:'Combination Skin',
+        summary:'Oily in some zones (T-zone) and dry in others; mix lightweight treatments with targeted care.',
+        use: ['Gel moisturizers','Hyaluronic Acid','Niacinamide'],
+        avoid: ['Over-exfoliation','Heavy creams applied all over'],
+        diet: ['Fruits, whole grains, antioxidants','Limit processed sugar'],
+        products:[
+          {name:'Gel Cleanser', reason:'Cleans without over-drying'},
+          {name:'Targeted Moisturizer', reason:'Use gel on oily areas, cream on dry areas'},
+          {name:'Niacinamide treatment', reason:'Balances skin tone and oil'}
+        ]
+      },
+      sensitive:{
+        title:'Sensitive Skin',
+        summary:'Skin reacts easily to products; choose soothing, fragrance-free options and patch-test new items.',
+        use: ['Aloe Vera','Centella Asiatica','Chamomile extracts','Minimalist gentle cleansers'],
+        avoid: ['Fragrance','Harsh acids (high %)', 'Physical scrubs'],
+        diet: ['Anti-inflammatory foods (turmeric, green tea, berries)','Avoid very spicy or processed foods'],
+        products:[
+          {name:'Soothing Cleanser', reason:'Non-irritating, fragrance-free'},
+          {name:'Centella / Aloe Serum', reason:'Calms redness'},
+          {name:'Mineral SPF', reason:'Gentle sun protection'}
+        ]
+      },
+      normal:{
+        title:'Normal / Balanced Skin',
+        summary:'Your skin is generally balanced — keep it protected and nourished with a simple routine.',
+        use: ['Vitamin C','Gentle cleansers','Broad-spectrum SPF','Antioxidants'],
+        avoid: ['Overusing active acids','Skipping sunscreen'],
+        diet: ['Balanced diet (fruits, vegetables, lean protein)','Stay hydrated'],
+        products:[
+          {name:'Gentle daily cleanser', reason:'Maintains natural balance'},
+          {name:'Vitamin C serum', reason:'Brightens and protects from free radicals'},
+          {name:'Daily SPF', reason:'Prevents photoaging'}
+        ]
+      }
+    };
+
+    report.details = templates[report.skinType];
+
+    // store in session and go to results page
+    sessionStorage.setItem('demapedia_report', JSON.stringify(report));
+    window.location.href = 'result.html';
+  }
+
+  // initialize
+  renderStep();
+</script>
+</body>
+</html>
